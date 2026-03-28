@@ -1,0 +1,42 @@
+---
+description: Firebase infrastructure rules. Auto-attached to firebase/ files and lib/firebase files.
+globs:
+  - lib/firebase/**
+  - src/lib/firebase/**
+  - firebase.json
+  - firestore.rules
+  - functions/**
+alwaysApply: false
+---
+
+# Firebase Infrastructure Rules
+
+## Service Architecture
+- Firebase App Hosting: Next.js SSR + static CDN — never configure manual Cloud Run
+- Cloud Firestore (MongoDB-compat API): Payload CMS data only — do NOT use Firestore native SDK for CMS data
+- Cloud Storage for Firebase: all media uploads via Payload GCS adapter
+- Cloud Functions Gen 2: only for email alerts triggered by new /contacts Firestore documents
+- GA4: initialized via Firebase SDK client — one unified analytics property
+- Firebase Secret Manager: ALL secrets stored here — never hardcode, never commit to git
+
+## Client vs Server SDK Split (Strict)
+- `lib/firebase/admin.ts` — server-side only, uses `firebase-admin`, never imported in client components
+- `lib/firebase/client.ts` — client-side only, uses `firebase/app` + `firebase/analytics`, prefixed with `NEXT_PUBLIC_`
+- Never import admin SDK in any file with `'use client'` directive
+- Never import client SDK in Server Components or API routes
+
+## Environment Variables
+- Server-only: `FIREBASE_SERVICE_ACCOUNT`, `FIRESTORE_MONGODB_URI`, `FIREBASE_STORAGE_BUCKET`, `PAYLOAD_SECRET`, `REVALIDATION_SECRET`
+- Client-safe (NEXT_PUBLIC_): `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `FIREBASE_MEASUREMENT_ID`
+- All secrets referenced from Firebase Secret Manager — never `.env` files in production
+
+## Cloud Functions Rules
+- Always use Gen 2 functions (`onDocumentCreated` from `firebase-functions/v2/firestore`)
+- Contact form trigger: `onDocumentCreated('contacts/{id}')` → Resend API email
+- Keep functions minimal — single responsibility per function
+- Always handle errors and log to Cloud Logging
+
+## Storage Rules
+- All media uploads go through Payload CMS GCS adapter — never upload directly from frontend
+- Always generate WebP versions for images
+- Set Cache-Control to `public, max-age=31536000` for static assets

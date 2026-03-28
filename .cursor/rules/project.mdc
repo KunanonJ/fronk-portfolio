@@ -1,0 +1,60 @@
+---
+description: Core project context, stack, and conventions. Always applied.
+alwaysApply: true
+---
+
+# Portfolio Website — Core Rules
+
+## Project Identity
+- Personal portfolio for Kunanon Jarat — Blockchain Product Developer & Founder of GoGoCash
+- Target audience: investors, clients, collaborators in Web3 / Fintech
+- Single developer — no team collaboration patterns needed
+- No authentication system of any kind — remove any auth suggestions
+
+## Tech Stack (Non-Negotiable)
+- Framework: Next.js 16.2.1 (App Router only — never suggest Pages Router)
+- React: 19.2.x
+- Language: TypeScript (strict mode, no `any` ever)
+- Package Manager: pnpm (never npm or yarn)
+- Styling: Tailwind CSS v4 + shadcn/ui
+- Animation: Framer Motion v12
+- CMS: Payload CMS 3.x (embedded in Next.js app)
+- Database: Firestore MongoDB-compatible API (via Payload MongoDB adapter)
+- Hosting: Firebase App Hosting
+- Storage: Firebase Cloud Storage (GCS adapter)
+- Analytics: Google Analytics 4 (via Firebase SDK)
+- Secrets: Firebase Secret Manager (never `.env` committed to git)
+- Rich Text: Lexical editor (Payload built-in)
+- Email: Cloud Functions Gen 2 → Resend API
+
+## Naming Conventions
+- Files: kebab-case (e.g., `blog-card.tsx`, `project-detail.tsx`)
+- Components: PascalCase (e.g., `BlogCard`, `ProjectDetail`)
+- Variables/functions: camelCase
+- Constants: SCREAMING_SNAKE_CASE
+- Payload collections: PascalCase singular (e.g., `Posts`, `Projects`, `Media`)
+- CSS classes: Tailwind utility-first, no custom CSS unless unavoidable
+
+## Code Standards
+- Always use TypeScript strict mode — no `any`, no `@ts-ignore`
+- Always define explicit return types on all functions
+- Always use `const` over `let`; never use `var`
+- Always use named exports — no default exports except for Next.js page files
+- Always handle errors with typed try/catch blocks
+- Never use `console.log` in production code — use `console.error` for errors only
+- Always use `next/image` for all images — never raw `<img>` tags
+- Always use `next/link` for all internal navigation — never raw `<a>` tags
+- Always await async operations — no floating promises
+
+## Project Route Structure
+src/app/
+├── (frontend)/
+│   ├── page.tsx                   → / (Hero + About)
+│   ├── projects/[slug]/page.tsx   → Project case studies
+│   ├── blog/[slug]/page.tsx       → Blog posts (Payload)
+│   └── contact/page.tsx          → Contact form
+├── (payload)/
+│   └── admin/[[...segments]]/page.tsx  → /admin (Payload Studio)
+├── api/
+│   └── revalidate/route.ts        → On-demand revalidate webhook
+└── layout.tsx                     → Root layout (add GA4 via next/script when ready)

@@ -1,0 +1,47 @@
+---
+description: Payload CMS 3.x rules. Auto-attached to collections/, payload.config.ts, and admin routes.
+globs:
+  - src/collections/**
+  - src/payload.config.ts
+  - src/app/(payload)/**
+alwaysApply: false
+---
+
+# Payload CMS 3.x Rules
+
+## Architecture
+- Payload is embedded inside the Next.js app — runs at /admin route
+- Database: Firestore MongoDB-compatible API via `@payloadcms/db-mongodb` adapter
+- Rich text: Lexical editor via `@payloadcms/richtext-lexical`
+- Media storage: Firebase Cloud Storage via `@payloadcms/storage-gcs`
+- NO authentication system — Payload native email+password only (single admin user)
+- Disable user self-registration: `access: { create: () => false }` on Users collection
+
+## Collections (Canonical Schemas)
+Maintain exactly these collections — do not add new ones without instruction:
+- `posts` — blog posts (title, slug, excerpt, body, coverImage, tags, publishedAt, status)
+- `projects` — portfolio projects (title, slug, stack, outcomes, coverImage, liveUrl, featured, body)
+- `media` — file uploads routed to Firebase Cloud Storage
+- `users` — admin only, Payload native auth, `auth: true`, no extra fields beyond `name`
+
+## Local API (Always Preferred)
+- ALWAYS use Payload Local API for data fetching in Server Components — never REST or GraphQL from within the same app
+- Pattern: `const payload = await getPayload({ config: configPromise })` then `payload.find()` or `payload.findByID()`
+- Always pass `{ next: { tags: ['collection-name'] } }` for ISR cache tagging
+
+## Cache Revalidation
+- Every collection must have an `afterChange` hook that calls `/api/revalidate?secret=...`
+- Revalidation route must verify `REVALIDATION_SECRET` before calling `revalidateTag()`
+- Tags to revalidate: `'blog'` for posts, `'projects'` for projects
+
+## Blog Post Rules
+- `slug` field: always auto-generated from `title`, unique, indexed
+- `excerpt` field: required, max 160 characters — this feeds AEO snippets
+- `status` field: `draft` | `published` — never show drafts on frontend
+- `coverImage`: always require `alt` text for accessibility + Lighthouse 100
+- Rich text body must serialize to clean HTML with proper H2/H3 hierarchy — no H1 in body
+
+## Project Rules  
+- `featured` boolean: only 6–8 projects max should be featured: true
+- `outcomes` array: must contain quantified results (numbers, percentages, time saved)
+- `stack` array: only list technologies actually used — no aspirational tech

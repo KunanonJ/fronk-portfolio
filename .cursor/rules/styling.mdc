@@ -1,0 +1,43 @@
+---
+description: Tailwind CSS v4 + shadcn/ui styling rules. Auto-attached to component and layout files.
+globs:
+  - app/**/*.tsx
+  - src/app/**/*.tsx
+  - components/**/*.tsx
+  - src/components/**/*.tsx
+  - "**/*.css"
+alwaysApply: false
+---
+
+# Styling Rules — Tailwind CSS v4 + shadcn/ui
+
+## Tailwind v4 Specifics
+- Tailwind v4 uses the new Oxide engine — NO `tailwind.config.ts` file needed
+- Configure theme tokens in `app/globals.css` using `@theme` directive
+- Never use arbitrary values `[]` unless absolutely no utility exists
+- Use `@layer components` in CSS only for highly reused patterns (e.g., `.card`, `.section-heading`)
+
+## Design System
+- Max 3 colors: 1 primary, 1 secondary, 1 accent — defined as CSS custom properties
+- Typography: Geist Sans (built-in Next.js 16 default) — no additional font unless explicitly requested
+- Font sizes: use Tailwind scale only (`text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl`, etc.)
+- Spacing: use Tailwind 4-unit scale — never magic numbers
+- Maintain 4.5:1 color contrast ratio minimum on all text (Lighthouse Accessibility requirement)
+
+## shadcn/ui Rules
+- Always use shadcn/ui primitives for: Button, Card, Input, Textarea, Badge, Dialog, Sheet
+- Never override shadcn component internals — extend via `className` prop and `cn()` utility
+- Always import `cn` from `@/lib/utils` for conditional class merging
+- Keep shadcn components in `components/ui/` — never modify files in this directory directly
+
+## Component Structure
+- One component per file — no barrel exports with multiple components
+- Shared layout components: `components/layout/` (Navbar, Footer, Section)
+- Page-specific components: `components/[page-name]/` (e.g., `components/blog/`, `components/projects/`)
+- UI primitives: `components/ui/` (shadcn only)
+
+## Animation Rules (Framer Motion v12)
+- Use `motion` components only for meaningful transitions — no animation for animation's sake
+- Page transitions: `opacity` + `y` translate only — no complex 3D transforms
+- Respect `prefers-reduced-motion`: always wrap animations in `useReducedMotion()` check
+- Never animate layout-affecting properties (width, height, padding) — causes CLS

@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: oklch(0.99 0 0);
+  --color-foreground: oklch(0.16 0 0);
+  --color-primary: oklch(0.45 0.2 280);
+  --color-secondary: oklch(0.35 0.08 260);
+  --color-accent: oklch(0.72 0.19 350);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-background: oklch(0.14 0.02 280);
+    --color-foreground: oklch(0.97 0.01 280);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@layer components {
+  .gradient-orb {
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+    height: 2.5rem;
+    width: 100%;
+    opacity: 0.45;
+    filter: blur(40px);
+    background: radial-gradient(
+      circle,
+      var(--color-accent) 0%,
+      color-mix(in oklch, var(--color-primary) 80%, transparent) 100%
+    );
+  }
+}

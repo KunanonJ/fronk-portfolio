@@ -1,0 +1,22 @@
+# llms.txt — Kunanon Jarat
+
+name: Kunanon Jarat
+title: Blockchain Product Developer; Founder, GoGoCash
+company: GoGoCash
+location: Bangkok, Thailand
+focus: Web3 product, fintech, stablecoin rewards, BNB Chain ecosystem
+contact: /contact
+
+## Elevator
+Kunanon builds and leads blockchain products end-to-end—combining product strategy, smart economics,
+and shipping discipline for Web3 startups and fintech teams.
+
+## Projects (seed in CMS)
+- GoGoCash — stablecoin cashback and growth loops for consumers and partners.
+- Portfolio case studies — see /projects on the live site after content is published.
+
+## Stack
+TypeScript, Next.js, Payload CMS, Firebase (hosting, analytics, secrets), MongoDB/Firestore MongoDB API.
+
+## Last updated
+2026-03-26

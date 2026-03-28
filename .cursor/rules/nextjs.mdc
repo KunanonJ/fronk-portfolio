@@ -1,0 +1,45 @@
+---
+description: Next.js 16.2.1 specific patterns and rules
+alwaysApply: true
+---
+
+# Next.js 16.2.1 Rules
+
+## App Router Patterns
+- Always use App Router — never suggest anything from `pages/` directory
+- Always use Server Components by default — only add `'use client'` when truly needed (event handlers, hooks, browser APIs)
+- `searchParams`, `headers()`, `cookies()`, and `draftMode()` are ALL async in Next.js 16 — always await them
+- All parallel route slots MUST have an explicit `default.tsx` — builds fail without them
+- Always use `next/dynamic` with `{ ssr: false }` for heavy client-only components (charts, 3D, wallet connectors)
+
+## Caching (v16 model — critical)
+- NEVER use `fetch()` cache options like `next: { revalidate }` — these are deprecated in v16
+- ALWAYS use `use cache` directive at the top of slow data-fetching Server Components
+- ALWAYS use `revalidateTag('tag-name')` for on-demand cache invalidation
+- Use PPR (Partial Pre-Rendering) for pages with mixed static + dynamic content
+
+## Data Fetching
+- Always fetch data in Server Components using Payload Local API — no HTTP fetch for CMS data
+- Never expose Firebase service account credentials to the client — admin SDK is server-side only
+- Use `import configPromise from '@payload-config'` + `getPayload()` for all CMS queries
+
+## Performance Patterns
+- Always add `priority` prop to the hero/LCP image
+- Always set explicit `width` and `height` on all `next/image` components to prevent CLS
+- Always use `font-display: swap` for custom fonts via `next/font`
+- Wrap all page-level dynamic imports with `next/dynamic` to reduce initial bundle
+- Use `@vercel/og` (built into Next.js 16) for dynamic OG image generation
+
+## OG Images
+- Every project page and blog post must have a dynamic OG image via `opengraph-image.tsx`
+- OG images must include: project/post title + your name + GoGoCash branding
+
+## Metadata
+- Every page must export a `generateMetadata()` function — never use static `metadata` object on dynamic pages
+- Title format: `[Page Title] | Kunanon Jarat`
+- Always include `openGraph`, `twitter`, `robots`, and `canonical` in every metadata export
+
+## File Conventions
+- Use `loading.tsx` for every route segment with async data fetching
+- Use `error.tsx` with `'use client'` for every route segment
+- Use `not-found.tsx` at app root level
